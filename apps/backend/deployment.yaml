@@ -20,10 +20,10 @@ spec:
 
       containers:
         - name: backend
-          image: nginx:1.27
+          image: rahim1717/zomato_new:0436748936d87c8d775163a1eeb1f8ba0d1d548e
 
           ports:
-            - containerPort: 80
+            - containerPort: 3000
 
           envFrom:
             - configMapRef:
@@ -31,22 +31,8 @@ spec:
 
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: "100m"
+              memory: "256Mi"
             limits:
-              cpu: 500m
-              memory: 256Mi
-
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 80
-            initialDelaySeconds: 5
-            periodSeconds: 10
-
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 80
-            initialDelaySeconds: 10
-            periodSeconds: 20
+              cpu: "500m"
+              memory: "1GBi"
