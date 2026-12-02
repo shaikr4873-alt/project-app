@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: production
+data:
+  APP_ENV: "production"
+  APP_PORT: "80"
+  LOG_LEVEL: "info"
