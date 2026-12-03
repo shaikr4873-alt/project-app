@@ -1,0 +1,72 @@
+name: Kubernetes CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/backend/**'
+      - 'argocd/**'
+      - '.github/workflows/**'
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate Kubernetes Manifests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # Step 3: Install YAML Linter
+      - name: Install yamllint
+        run: pip install yamllint
+
+      # Step 4: Validate YAML formatting
+      - name: YAML Lint
+        run: |
+          yamllint -d relaxed apps/backend/
+          yamllint -d relaxed argocd/
+
+      # Step 5: Install kubeconform
+      - name: Install kubeconform
+        run: |
+          curl -L -o kubeconform.tar.gz \
+          https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar xf kubeconform.tar.gz
+          sudo mv kubeconform /usr/local/bin/
+
+      # Step 6: Validate Kubernetes manifests
+      - name: Validate Kubernetes Resources
+        run: |
+          kubeconform \
+            -strict \
+            -summary \
+            -ignore-missing-schemas \
+            -kubernetes-version 1.33.0 \
+            apps/backend/
+
+      # Step 7: Validate ArgoCD configuration
+      - name: Validate ArgoCD Application
+        run: |
+          kubeconform \
+            -strict \
+            -summary \
+            -ignore-missing-schemas \
+            -kubernetes-version 1.33.0 \
+            argocd/
+
+      # Step 8: CI Pipeline Success
+      - name: CI Pipeline Completed
+        run: echo "Kubernetes manifest validation completed successfully!"
